@@ -14,7 +14,7 @@
 // 使い方：https://amochan-tools.github.io/go/?n=<note記事キー>&f=<どこに貼ったか>
 //   例）YouTube動画の説明欄 → ?n=n3cee22bd1946&f=yt-HoGWL3ucu_M
 // 押されたら記録用GASに1行送って、すぐnote記事へ移る（行き先はあもちゃんのnoteだけ）
-const LOG_URL = "";   // 記録用GASのURL（…/exec）。空なら記録せず移動だけ
+const LOG_URL = "https://script.google.com/macros/s/AKfycbxrtqn1ouXrEu6JISRnpfP6oSj2oV_-4JeGhySQkg4QjwVofcAJnGfb9vpdbUw2KMo0hA/exec";   // 記録用GASのURL（…/exec）。空なら記録せず移動だけ
 const p = new URLSearchParams(location.search);
 const n = (p.get("n") || "").trim();
 const f = (p.get("f") || "").trim().slice(0, 60);
