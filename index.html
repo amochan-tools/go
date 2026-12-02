@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>noteの記事へ移動しています…</title>
+<style>body{font-family:sans-serif;text-align:center;padding:3em 1em;color:#333}a{color:#1a5fb4}</style>
+</head>
+<body>
+<p>noteの記事へ移動しています…</p>
+<p id="manual" hidden><a id="link" href="https://note.com/amoboroboro">移動しないときはこちら</a></p>
+<script>
+// 使い方：https://amochan-tools.github.io/go/?n=<note記事キー>&f=<どこに貼ったか>
+//   例）YouTube動画の説明欄 → ?n=n3cee22bd1946&f=yt-HoGWL3ucu_M
+// 押されたら記録用GASに1行送って、すぐnote記事へ移る（行き先はあもちゃんのnoteだけ）
+const LOG_URL = "";   // 記録用GASのURL（…/exec）。空なら記録せず移動だけ
+const p = new URLSearchParams(location.search);
+const n = (p.get("n") || "").trim();
+const f = (p.get("f") || "").trim().slice(0, 60);
+const ok = /^n[0-9a-f]{12}$/.test(n);
+const dest = ok ? "https://note.com/amoboroboro/n/" + n : "https://note.com/amoboroboro";
+document.getElementById("link").href = dest;
+if (LOG_URL) {
+  const dev = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "スマホ" : "PC";
+  const body = JSON.stringify({ n: ok ? n : "", f: f, d: dev });
+  let sent = false;
+  try { sent = navigator.sendBeacon(LOG_URL, new Blob([body], { type: "text/plain" })); } catch (e) {}
+  if (!sent) { try { fetch(LOG_URL, { method: "POST", body: body, mode: "no-cors", keepalive: true }); } catch (e) {} }
+}
+location.replace(dest);
+setTimeout(() => { document.getElementById("manual").hidden = false; }, 2000);
+</script>
+</body>
+</html>
