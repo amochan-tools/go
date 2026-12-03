@@ -4,26 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>noteの記事へ移動しています…</title>
+<title>移動しています…</title>
 <style>body{font-family:sans-serif;text-align:center;padding:3em 1em;color:#333}a{color:#1a5fb4}</style>
 </head>
 <body>
-<p>noteの記事へ移動しています…</p>
+<p id="msg">noteの記事へ移動しています…</p>
 <p id="manual" hidden><a id="link" href="https://note.com/amoboroboro">移動しないときはこちら</a></p>
 <script>
 // 使い方：https://amochan-tools.github.io/go/?n=<note記事キー>&f=<どこに貼ったか>
 //   例）YouTube動画の説明欄 → ?n=n3cee22bd1946&f=yt-HoGWL3ucu_M
 // 押されたら記録用GASに1行送って、すぐnote記事へ移る（行き先はあもちゃんのnoteだけ）
 const LOG_URL = "https://script.google.com/macros/s/AKfycbxrtqn1ouXrEu6JISRnpfP6oSj2oV_-4JeGhySQkg4QjwVofcAJnGfb9vpdbUw2KMo0hA/exec";   // 記録用GASのURL（…/exec）。空なら記録せず移動だけ
+// 2026-12-03 追加：申し込みフォームへの行き先（t＝下の名前）。例）note記事の中 → ?t=eco&f=note-n92880cf24c0e
+const FORMS = {
+  eco:   "https://docs.google.com/forms/d/e/1FAIpQLSdfzZAxCJFWI8f7YqA_sza7i6I1NG0XCo7Hg_mY0NoVlm7uxQ/viewform", // エコリング紹介
+  mono:  "https://docs.google.com/forms/d/e/1FAIpQLSc9H52nwrmjxjvRtuKrlLbyOyb5ikfFpPCeqsLdsO3jF1De8A/viewform", // モノバンク紹介
+  auc:   "https://docs.google.com/forms/d/e/1FAIpQLSenBaE4lFknfjcP05GZUOKe5-v4-8Oj2d7G1DWxFaZ3U8eTSA/viewform", // オークネット紹介
+  tl:    "https://timeless-auction.jp/register?campaign_code=2305TS9765939",                                   // タイムレス招待URL
+  q:     "https://docs.google.com/forms/d/e/1FAIpQLSfZOVIv9FyXayd3kwhNtf8KIoJfIW8xmvDuL2rbDIGxOMsGFw/viewform", // 匿名質問箱
+  card:  "https://docs.google.com/forms/d/e/1FAIpQLSc2d97AW6teAod-6j2Lf6Sj3-kmY11-HnirA5W27OKPpm0A1A/viewform"  // フィードバックカード
+};
 const p = new URLSearchParams(location.search);
 const n = (p.get("n") || "").trim();
+const t = (p.get("t") || "").trim();
 const f = (p.get("f") || "").trim().slice(0, 60);
 const ok = /^n[0-9a-f]{12}$/.test(n);
-const dest = ok ? "https://note.com/amoboroboro/n/" + n : "https://note.com/amoboroboro";
+const toForm = Object.prototype.hasOwnProperty.call(FORMS, t);
+const dest = toForm ? FORMS[t] : ok ? "https://note.com/amoboroboro/n/" + n : "https://note.com/amoboroboro";
+if (toForm) { document.title = "申し込みページへ移動しています…"; document.getElementById("msg").textContent = "申し込みページへ移動しています…"; }
 document.getElementById("link").href = dest;
 if (LOG_URL) {
   const dev = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "スマホ" : "PC";
-  const body = JSON.stringify({ n: ok ? n : "", f: f, d: dev });
+  const body = JSON.stringify({ n: (!toForm && ok) ? n : "", f: f, d: dev, t: toForm ? t : "" });
   let sent = false;
   try { sent = navigator.sendBeacon(LOG_URL, new Blob([body], { type: "text/plain" })); } catch (e) {}
   if (!sent) { try { fetch(LOG_URL, { method: "POST", body: body, mode: "no-cors", keepalive: true }); } catch (e) {} }
