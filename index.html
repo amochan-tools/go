@@ -58,17 +58,21 @@ const t = (p.get("t") || "").trim();
 const f = (p.get("f") || "").trim().slice(0, 60);
 const ok = /^n[0-9a-f]{12}$/.test(n);
 const toForm = Object.prototype.hasOwnProperty.call(FORMS, t);
-let dest = toForm ? FORMS[t] : ok ? "https://note.com/amoboroboro/n/" + n : "https://note.com/amoboroboro";
+// 2026-12-07 追加：リベシティ ノウハウ図書館の記事へ（l＝記事ID 26文字）。例）目的別ガイド → ?l=01M3H7DDYESMXEPTMRBQ3BPJJ6&f=guide
+const l = (p.get("l") || "").trim().toUpperCase();
+const toLib = !toForm && /^[0-9A-Z]{26}$/.test(l);
+let dest = toForm ? FORMS[t] : toLib ? "https://library.libecity.com/articles/" + l : ok ? "https://note.com/amoboroboro/n/" + n : "https://note.com/amoboroboro";
 const fromKey = (f.match(/^note-(n[0-9a-f]{12})$/) || [])[1];
 if (toForm && ARTICLE_FIELD[t] && fromKey) {
   const label = NOTE_TITLES[fromKey] || ("https://note.com/amoboroboro/n/" + fromKey);
   dest += "?usp=pp_url&" + ARTICLE_FIELD[t] + "=" + encodeURIComponent(label);
 }
+if (toLib) { document.title = "図書館の記事へ移動しています…"; document.getElementById("msg").textContent = "図書館の記事へ移動しています…"; }
 if (toForm) { document.title = "申し込みページへ移動しています…"; document.getElementById("msg").textContent = "申し込みページへ移動しています…"; }
 document.getElementById("link").href = dest;
 if (LOG_URL) {
   const dev = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "スマホ" : "PC";
-  const body = JSON.stringify({ n: (!toForm && ok) ? n : "", f: f, d: dev, t: toForm ? t : "" });
+  const body = JSON.stringify({ n: (!toForm && !toLib && ok) ? n : "", f: f, d: dev, t: toForm ? t : "", l: toLib ? l : "" });
   let sent = false;
   try { sent = navigator.sendBeacon(LOG_URL, new Blob([body], { type: "text/plain" })); } catch (e) {}
   if (!sent) { try { fetch(LOG_URL, { method: "POST", body: body, mode: "no-cors", keepalive: true }); } catch (e) {} }
