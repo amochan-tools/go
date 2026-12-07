@@ -24,13 +24,46 @@ const FORMS = {
   q:     "https://docs.google.com/forms/d/e/1FAIpQLSfZOVIv9FyXayd3kwhNtf8KIoJfIW8xmvDuL2rbDIGxOMsGFw/viewform", // 匿名質問箱
   card:  "https://docs.google.com/forms/d/e/1FAIpQLSc2d97AW6teAod-6j2Lf6Sj3-kmY11-HnirA5W27OKPpm0A1A/viewform"  // フィードバックカード
 };
+// 2026-12-07 追加：申し込みフォームの「どの記事を読んで申し込みましたか？」に、押した記事の題名を自動で入れる
+//   （f=note-<記事キー> のときだけ。題名が下の一覧にない記事は note のURLを入れる）
+const ARTICLE_FIELD = { eco: "entry.946754379", mono: "entry.656598482", auc: "entry.656598482" };
+const NOTE_TITLES = {
+  "n1e29fd98d939": "オークネットのブランドオークションは儲からない？売れた952点の収支と、利益が残る売り方を実数で",
+  "n356ab605cacb": "エコリングオークション（エコオク）の評判・口コミは本当？3年半使った私が7つの声を答え合わせ",
+  "n3d73b13d8c88": "オークネットとエコオクはどっちがいい？両方で仕入れて売れた1,758点を、費用・価格帯・利益率で比べた私の結論",
+  "n465e61b0008a": "業者オークションの「指値」の決め方｜利益25%を守る逆算式と、計算機を作るAIプロンプト",
+  "n54c82c6b53c0": "オークネットのブランドオークションの返品（クレーム申請）のやり方｜期限は思ったより短い・安い商品は返品できないことも・私の1年分の返金記録",
+  "n57e66622e5bb": "セカストせどりはネットでできる？規約と実際、154点仕入れた私の結果と業者オークションへ移った理由",
+  "n5e8024a8e04a": "オークネットのブランドオークションに個人で入会する方法｜必要なのは古物商許可証だけ・使えるまでの日数と、私の紹介で申し込む手順",
+  "n618150c75189": "オークネットのブランドオークションの評判は？1,185点仕入れた私が感じた「入札のくせ」と、安い商品の仕入れやすさ",
+  "n7627cbc4a102": "モノバンクオークションの紹介キャンペーンで入会金20%OFF｜最大1万円相当のダブル特典と申込期限の話",
+  "n7c63b131212b": "エコオクとは？エコリングの「ブランド市」に名前が変わった業者オークション｜旧名称との違いを整理",
+  "n852a69585f6f": "業者オークションサイト一覧【9社比較】古物オークション・オンライン古物市場の入会金・手数料・返品と選び方",
+  "n85ba70d06d44": "エコオク（エコリングオークション）の返品のやり方｜偽物が届いたときと、通った例・通らなかった例",
+  "n8f28acb13189": "エコオクとヤフオクは何が違う？仕入れ・売りの両方を実数で比べた私の結論",
+  "n92880cf24c0e": "エコリングオークション（エコオク）の紹介キャンペーンで入会金5,000円引き｜\"1週間ルール\"を知らないと損する話",
+  "n96bb05596567": "業者オークションで落札したら、いつ届く？5社の流れと、締切から届くまでの日数の目安",
+  "na007348a44ad": "エコリングオークション（エコオク）の入会の流れ｜審査・支払い方法・年会費と、個人事業主で入った私の体験",
+  "nca65d063252d": "エコリングオークションの仕入れ方と実例｜売り切った755点の価格帯・ランクと、赤字の例",
+  "nd6d4f56ede90": "エコオクの送料・手数料はいくら？落札951点の請求実額を、全部見せます",
+  "ne9536ab3c01c": "オークネットのバリュープライスの入札のやり方｜月曜夕方の締切のくせと、1年で146点落とした私の手順",
+  "ned4fb9aad81f": "業者オークションは個人でも仕入れできる？9社の入会条件と、自宅を営業所にして入った私の体験",
+  "nee77965236b8": "エコリング紹介コードでお得に入会｜仕入れ・出品のコツも解説",
+  "nf140e2fc7307": "オークネットの手数料・送料はいくら？1年分の計算書51回・落札182点の実額を、全部見せます",
+  "nf6a2fa7f2950": "エコリングオークションは儲からない？私の収支と、個人でも入れるかを実数で答える"
+};
 const p = new URLSearchParams(location.search);
 const n = (p.get("n") || "").trim();
 const t = (p.get("t") || "").trim();
 const f = (p.get("f") || "").trim().slice(0, 60);
 const ok = /^n[0-9a-f]{12}$/.test(n);
 const toForm = Object.prototype.hasOwnProperty.call(FORMS, t);
-const dest = toForm ? FORMS[t] : ok ? "https://note.com/amoboroboro/n/" + n : "https://note.com/amoboroboro";
+let dest = toForm ? FORMS[t] : ok ? "https://note.com/amoboroboro/n/" + n : "https://note.com/amoboroboro";
+const fromKey = (f.match(/^note-(n[0-9a-f]{12})$/) || [])[1];
+if (toForm && ARTICLE_FIELD[t] && fromKey) {
+  const label = NOTE_TITLES[fromKey] || ("https://note.com/amoboroboro/n/" + fromKey);
+  dest += "?usp=pp_url&" + ARTICLE_FIELD[t] + "=" + encodeURIComponent(label);
+}
 if (toForm) { document.title = "申し込みページへ移動しています…"; document.getElementById("msg").textContent = "申し込みページへ移動しています…"; }
 document.getElementById("link").href = dest;
 if (LOG_URL) {
