@@ -52,8 +52,14 @@ const NOTE_TITLES = {
   "nf140e2fc7307": "オークネットの手数料・送料はいくら？1年分の計算書51回・落札182点の実額を、全部見せます",
   "nf6a2fa7f2950": "エコリングオークションは儲からない？私の収支と、個人でも入れるかを実数で答える"
 };
+// 2026-12-08 追加：作り直して記事キーが変わった（古い方は下書き・削除）記事を、新しい記事へ回す
+const MOVED = {
+  "nd65372fca14d": "nb47b4c75b508", // メルカリで偽物と言われたら（旧下書き→12/4公開版）
+  "n7edd6adf651c": "ne5293360cb06"  // 出品自動化プロンプト全公開（11/19削除→11/22再公開）
+};
 const p = new URLSearchParams(location.search);
-const n = (p.get("n") || "").trim();
+const n0 = (p.get("n") || "").trim();
+const n = MOVED[n0] || n0;
 const t = (p.get("t") || "").trim();
 const f = (p.get("f") || "").trim().slice(0, 60);
 const ok = /^n[0-9a-f]{12}$/.test(n);
