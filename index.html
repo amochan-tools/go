@@ -76,15 +76,27 @@ if (toForm && ARTICLE_FIELD[t] && fromKey) {
 if (toLib) { document.title = "図書館の記事へ移動しています…"; document.getElementById("msg").textContent = "図書館の記事へ移動しています…"; }
 if (toForm) { document.title = "申し込みページへ移動しています…"; document.getElementById("msg").textContent = "申し込みページへ移動しています…"; }
 document.getElementById("link").href = dest;
-if (LOG_URL) {
+// 2026-12-08 追加：自分の端末（オーナー・AIが使うChrome）からの押しは数えない
+//   ?nolog=1 を1回開くと、その端末のその後の押しは記録しない（?nolog=0 で元に戻す）。自動操作のブラウザ（webdriver）も数えない。
+const NOLOG_KEY = "golink_nolog";
+const nl = p.get("nolog");
+try { if (nl === "1") localStorage.setItem(NOLOG_KEY, "1"); if (nl === "0") localStorage.removeItem(NOLOG_KEY); } catch (e) {}
+let noLog = !!navigator.webdriver;
+try { noLog = noLog || localStorage.getItem(NOLOG_KEY) === "1"; } catch (e) {}
+const settingOnly = nl !== null && !toForm && !toLib && !ok;
+if (settingOnly) {
+  document.title = "記録の設定";
+  document.getElementById("msg").textContent = noLog ? "この端末から押したリンクは、これから数えません。" : "この端末から押したリンクも、また数えるようにしました。";
+}
+if (LOG_URL && !noLog && !settingOnly) {
   const dev = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "スマホ" : "PC";
   const body = JSON.stringify({ n: (!toForm && !toLib && ok) ? n : "", f: f, d: dev, t: toForm ? t : "", l: toLib ? l : "" });
   let sent = false;
   try { sent = navigator.sendBeacon(LOG_URL, new Blob([body], { type: "text/plain" })); } catch (e) {}
   if (!sent) { try { fetch(LOG_URL, { method: "POST", body: body, mode: "no-cors", keepalive: true }); } catch (e) {} }
 }
-location.replace(dest);
-setTimeout(() => { document.getElementById("manual").hidden = false; }, 2000);
+if (!settingOnly) location.replace(dest);
+if (!settingOnly) setTimeout(() => { document.getElementById("manual").hidden = false; }, 2000);
 </script>
 </body>
 </html>
