@@ -22,7 +22,8 @@ const FORMS = {
   auc:   "https://docs.google.com/forms/d/e/1FAIpQLSenBaE4lFknfjcP05GZUOKe5-v4-8Oj2d7G1DWxFaZ3U8eTSA/viewform", // オークネット紹介
   tl:    "https://timeless-auction.jp/register?campaign_code=2305TS9765939",                                   // タイムレス招待URL
   q:     "https://docs.google.com/forms/d/e/1FAIpQLSfZOVIv9FyXayd3kwhNtf8KIoJfIW8xmvDuL2rbDIGxOMsGFw/viewform", // 匿名質問箱
-  card:  "https://docs.google.com/forms/d/e/1FAIpQLSc2d97AW6teAod-6j2Lf6Sj3-kmY11-HnirA5W27OKPpm0A1A/viewform"  // フィードバックカード
+  card:  "https://docs.google.com/forms/d/e/1FAIpQLSc2d97AW6teAod-6j2Lf6Sj3-kmY11-HnirA5W27OKPpm0A1A/viewform", // フィードバックカード
+  line:  "https://line.me/R/ti/p/@124trlum"                                                                    // 2026-12-10 追加：買取あもたろう 公式LINE（f=amotaro-<あもたろうの記事キー>）
 };
 // 2026-12-07 追加：申し込みフォームの「どの記事を読んで申し込みましたか？」に、押した記事の題名を自動で入れる
 //   （f=note-<記事キー> のときだけ。題名が下の一覧にない記事は note のURLを入れる）
@@ -77,6 +78,7 @@ if (toForm && ARTICLE_FIELD[t] && fromKey) {
 }
 if (toLib) { document.title = "図書館の記事へ移動しています…"; document.getElementById("msg").textContent = "図書館の記事へ移動しています…"; }
 if (toForm) { document.title = "申し込みページへ移動しています…"; document.getElementById("msg").textContent = "申し込みページへ移動しています…"; }
+if (t === "line") { document.title = "LINEへ移動しています…"; document.getElementById("msg").textContent = "LINEへ移動しています…"; }
 document.getElementById("link").href = dest;
 // 2026-12-08 追加：自分の端末（オーナー・AIが使うChrome）からの押しは数えない
 //   ?nolog=1 を1回開くと、その端末のその後の押しは記録しない（?nolog=0 で元に戻す）。自動操作のブラウザ（webdriver）も数えない。
