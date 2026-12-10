@@ -62,6 +62,8 @@ const n0 = (p.get("n") || "").trim();
 const n = MOVED[n0] || n0;
 const t = (p.get("t") || "").trim();
 const f = (p.get("f") || "").trim().slice(0, 60);
+// 2026-12-10 追加：記事の中のどこに置いたボタンか（w＝top 冒頭／mid 本文の途中／end 締め など）。f はそのまま（題名の自動入力に使うため）
+const w = ((p.get("w") || "").trim().toLowerCase().match(/^[a-z0-9-]{1,20}$/) || [""])[0];
 const ok = /^n[0-9a-f]{12}$/.test(n);
 const toForm = Object.prototype.hasOwnProperty.call(FORMS, t);
 // 2026-12-07 追加：リベシティ ノウハウ図書館の記事へ（l＝記事ID 26文字）。例）目的別ガイド → ?l=01M3H7DDYESMXEPTMRBQ3BPJJ6&f=guide
@@ -90,7 +92,7 @@ if (settingOnly) {
 }
 if (LOG_URL && !noLog && !settingOnly) {
   const dev = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "スマホ" : "PC";
-  const body = JSON.stringify({ n: (!toForm && !toLib && ok) ? n : "", f: f, d: dev, t: toForm ? t : "", l: toLib ? l : "" });
+  const body = JSON.stringify({ n: (!toForm && !toLib && ok) ? n : "", f: f, d: dev, t: toForm ? t : "", l: toLib ? l : "", w: w });
   let sent = false;
   try { sent = navigator.sendBeacon(LOG_URL, new Blob([body], { type: "text/plain" })); } catch (e) {}
   if (!sent) { try { fetch(LOG_URL, { method: "POST", body: body, mode: "no-cors", keepalive: true }); } catch (e) {} }
