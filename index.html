@@ -18,7 +18,6 @@ const LOG_URL = "https://script.google.com/macros/s/AKfycbxrtqn1ouXrEu6JISRnpfP6
 // 2026-12-03 追加：申し込みフォームへの行き先（t＝下の名前）。例）note記事の中 → ?t=eco&f=note-n92880cf24c0e
 const FORMS = {
   eco:   "https://docs.google.com/forms/d/e/1FAIpQLSdfzZAxCJFWI8f7YqA_sza7i6I1NG0XCo7Hg_mY0NoVlm7uxQ/viewform", // エコリング紹介
-  mono:  "https://docs.google.com/forms/d/e/1FAIpQLSc9H52nwrmjxjvRtuKrlLbyOyb5ikfFpPCeqsLdsO3jF1De8A/viewform", // モノバンク紹介
   auc:   "https://docs.google.com/forms/d/e/1FAIpQLSenBaE4lFknfjcP05GZUOKe5-v4-8Oj2d7G1DWxFaZ3U8eTSA/viewform", // オークネット紹介
   tl:    "https://timeless-auction.jp/register?campaign_code=2305TS9765939",                                   // タイムレス招待URL
   q:     "https://docs.google.com/forms/d/e/1FAIpQLSfZOVIv9FyXayd3kwhNtf8KIoJfIW8xmvDuL2rbDIGxOMsGFw/viewform", // 匿名質問箱
@@ -27,7 +26,7 @@ const FORMS = {
 };
 // 2026-12-07 追加：申し込みフォームの「どの記事を読んで申し込みましたか？」に、押した記事の題名を自動で入れる
 //   （f=note-<記事キー> のときだけ。題名が下の一覧にない記事は note のURLを入れる）
-const ARTICLE_FIELD = { eco: "entry.946754379", mono: "entry.656598482", auc: "entry.656598482" };
+const ARTICLE_FIELD = { eco: "entry.946754379", auc: "entry.656598482" };
 const NOTE_TITLES = {
   "n1e29fd98d939": "オークネットのブランドオークションは儲からない？売れた952点の収支と、利益が残る売り方を実数で",
   "n356ab605cacb": "エコリングオークション（エコオク）の評判・口コミは本当？3年半使った私が7つの声を答え合わせ",
@@ -56,7 +55,8 @@ const NOTE_TITLES = {
 // 2026-12-08 追加：作り直して記事キーが変わった（古い方は下書き・削除）記事を、新しい記事へ回す
 const MOVED = {
   "nd65372fca14d": "nb47b4c75b508", // メルカリで偽物と言われたら（旧下書き→12/4公開版）
-  "n7edd6adf651c": "ne5293360cb06"  // 出品自動化プロンプト全公開（11/19削除→11/22再公開）
+  "n7edd6adf651c": "ne5293360cb06",  // 出品自動化プロンプト全公開（11/19削除→11/22再公開）
+  "n7627cbc4a102": "n10b9a6b7357e"  // ものばんくの紹介記事（12/21で終了・12/25に非公開）→ 使い方の記事
 };
 const p = new URLSearchParams(location.search);
 const n0 = (p.get("n") || "").trim();
@@ -87,8 +87,13 @@ const nl = p.get("nolog");
 try { if (nl === "1") localStorage.setItem(NOLOG_KEY, "1"); if (nl === "0") localStorage.removeItem(NOLOG_KEY); } catch (e) {}
 let noLog = !!navigator.webdriver;
 try { noLog = noLog || localStorage.getItem(NOLOG_KEY) === "1"; } catch (e) {}
-const settingOnly = nl !== null && !toForm && !toLib && !ok;
-if (settingOnly) {
+// 2026-12-25 追加：ものばんくの紹介は2026-12-21で終了。古いリンク（t=mono）は受付終了の案内を出して、記録も移動もしない
+const monoEnd = t === "mono";
+const settingOnly = monoEnd || (nl !== null && !toForm && !toLib && !ok);
+if (monoEnd) {
+  document.title = "受付は終了しました";
+  document.getElementById("msg").textContent = "ものばんくの紹介の受付は、2026年12月21日で終了しました。";
+} else if (settingOnly) {
   document.title = "記録の設定";
   document.getElementById("msg").textContent = noLog ? "この端末から押したリンクは、これから数えません。" : "この端末から押したリンクも、また数えるようにしました。";
 }
